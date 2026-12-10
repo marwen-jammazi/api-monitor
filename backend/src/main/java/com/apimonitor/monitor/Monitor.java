@@ -20,6 +20,7 @@ public class Monitor {
     private int intervalSeconds;
     private boolean active = true;
     private Instant createdAt = Instant.now();
+    private Instant nextCheckAt = Instant.now();
 
     protected Monitor() {
         // required by JPA
@@ -36,6 +37,9 @@ public class Monitor {
         this.url = url;
         this.intervalSeconds = intervalSeconds;
         this.active = active;
+    }
+    public void scheduleNext(Instant from) {
+        this.nextCheckAt = from.plusSeconds(intervalSeconds);
     }
 
     public Long getId() { return id; }
