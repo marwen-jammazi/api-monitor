@@ -1,5 +1,6 @@
 package com.apimonitor.check;
 
+import com.apimonitor.incident.IncidentService;
 import com.apimonitor.monitor.Monitor;
 import com.apimonitor.monitor.MonitorRepository;
 import java.time.Instant;
@@ -17,11 +18,14 @@ public class CheckService {
     private final MonitorRepository monitors;
     private final CheckResultRepository results;
     private final HttpChecker checker;
+    private final IncidentService incidentService;
 
-    public CheckService(MonitorRepository monitors, CheckResultRepository results, HttpChecker checker) {
+    public CheckService(MonitorRepository monitors, CheckResultRepository results,
+                        HttpChecker checker, IncidentService incidentService) {
         this.monitors = monitors;
         this.results = results;
         this.checker = checker;
+        this.incidentService = incidentService;
     }
 
     /** Finds due monitors and pushes their next check time forward, so nobody else picks them up. */
@@ -30,13 +34,13 @@ public class CheckService {
         Instant now = Instant.now();
         List<Monitor> due = monitors.findByActiveTrueAndNextCheckAtLessThanEqual(now);
         due.forEach(m -> m.scheduleNext(now));
-        return due;   // changes are saved when the transaction ends
+        return due;
     }
 
     public void runCheck(Monitor monitor) {
-        CheckResult result = checker.check(monitor);
-        results.save(result);
+        CheckResult result = results.save(checker.check(monitor));
         log.info("Checked {} -> success={} status={} latency={}ms",
                 monitor.getUrl(), result.isSuccess(), result.getStatusCode(), result.getLatencyMs());
+        incidentService.process(result);
     }
 }
