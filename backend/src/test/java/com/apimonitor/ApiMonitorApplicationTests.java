@@ -1,5 +1,11 @@
 package com.apimonitor;
-
+import static org.assertj.core.api.Assertions.assertThat;
+import com.apimonitor.check.CheckService;
+import com.apimonitor.monitor.Monitor;
+import com.apimonitor.monitor.MonitorRepository;
+import com.apimonitor.check.CheckService;
+import com.apimonitor.monitor.Monitor;
+import com.apimonitor.monitor.MonitorRepository;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
@@ -16,7 +22,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 /** Boots the whole app against real Postgres and Redis containers. */
-@SpringBootTest
+@SpringBootTest(properties = "app.scheduler.enabled=false")
 @AutoConfigureMockMvc
 @Testcontainers
 class ApiMonitorApplicationTests {
@@ -31,11 +37,23 @@ class ApiMonitorApplicationTests {
 
     @Autowired
     MockMvc mvc;
+    @Autowired
+    MonitorRepository monitorRepository;
+
+    @Autowired
+    CheckService checkService;
 
     @Test
     void healthEndpointReportsUp() throws Exception {
         mvc.perform(get("/actuator/health"))
            .andExpect(status().isOk())
            .andExpect(jsonPath("$.status").value("UP"));
+    }
+    @Test
+    void dueMonitorIsClaimedOnlyOnce() {
+        Monitor m = monitorRepository.save(new Monitor("claim", "https://8.8.8.8", 60));
+
+        assertThat(checkService.claimDueMonitors()).extracting(Monitor::getId).contains(m.getId());
+        assertThat(checkService.claimDueMonitors()).extracting(Monitor::getId).doesNotContain(m.getId());
     }
 }
