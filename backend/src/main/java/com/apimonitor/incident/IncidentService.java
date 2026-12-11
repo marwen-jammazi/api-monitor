@@ -6,6 +6,7 @@ import java.util.List;
 import java.util.Optional;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -17,10 +18,13 @@ public class IncidentService {
 
     private final IncidentRepository incidents;
     private final CheckResultRepository results;
+    private final ApplicationEventPublisher events;
 
-    public IncidentService(IncidentRepository incidents, CheckResultRepository results) {
+    public IncidentService(IncidentRepository incidents, CheckResultRepository results,
+                           ApplicationEventPublisher events) {
         this.incidents = incidents;
         this.results = results;
+        this.events = events;
     }
 
     /** Call this after a check result has been saved. */
@@ -33,6 +37,8 @@ public class IncidentService {
             open.ifPresent(incident -> {
                 incident.resolve(latest.getCheckedAt());
                 log.info("Incident {} resolved for monitor {}", incident.getId(), monitorId);
+                events.publishEvent(new IncidentEvent(IncidentEvent.Type.RESOLVED,
+                        monitorId, incident.getId(), latest.getCheckedAt(), null));
             });
             return;
         }
@@ -48,6 +54,8 @@ public class IncidentService {
             Incident incident = incidents.save(new Incident(
                     monitorId, recent.get(recent.size() - 1).getCheckedAt(), latest.getError()));
             log.warn("Incident {} opened for monitor {}", incident.getId(), monitorId);
+            events.publishEvent(new IncidentEvent(IncidentEvent.Type.OPENED,
+                    monitorId, incident.getId(), incident.getStartedAt(), latest.getError()));
         }
     }
 }

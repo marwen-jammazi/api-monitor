@@ -6,6 +6,7 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
+import com.apimonitor.alert.AlertLimiter;
 import com.apimonitor.check.CheckResult;
 import com.apimonitor.check.CheckResultRepository;
 import com.apimonitor.check.CheckService;
@@ -59,7 +60,8 @@ class ApiMonitorApplicationTests {
 
     @Autowired
     private IncidentRepository incidentRepository;
-
+    @Autowired
+    AlertLimiter alertLimiter;
     @Test
     void healthEndpointReportsUp() throws Exception {
         mvc.perform(get("/actuator/health"))
@@ -113,5 +115,13 @@ class ApiMonitorApplicationTests {
         mvc.perform(post("/api/monitors").contentType(MediaType.APPLICATION_JSON)
                         .content(body.formatted("http://169.254.169.254/hook")))
                 .andExpect(status().isBadRequest());
+    }
+    @Test
+    void cooldownAllowsOnlyOneDownAlertAndPairsTheRecovery() {
+        assertThat(alertLimiter.shouldSendDown(9999L)).isTrue();
+        assertThat(alertLimiter.shouldSendDown(9999L)).isFalse();    // flapping: suppressed
+
+        assertThat(alertLimiter.shouldSendRecovery(9999L)).isTrue(); // closes the alert we sent
+        assertThat(alertLimiter.shouldSendRecovery(9999L)).isFalse();
     }
 }
