@@ -28,20 +28,34 @@ public class MonitorService {
 
     // new monitors always start active
     public Monitor create(MonitorRequest request) {
-        urlGuard.validate(request.url());
-        return repository.save(
-                new Monitor(request.name(), request.url().trim(), request.intervalSeconds()));
+        validate(request);
+        Monitor monitor = new Monitor(request.name(), request.url().trim(), request.intervalSeconds());
+        monitor.setAlertTargets(blankToNull(request.alertEmail()), blankToNull(request.alertWebhookUrl()));
+        return repository.save(monitor);
     }
 
     @Transactional
     public Monitor update(Long id, MonitorRequest request) {
-        urlGuard.validate(request.url());
+        validate(request);
         Monitor monitor = findById(id);
         monitor.update(request.name(), request.url().trim(), request.intervalSeconds(), request.active());
+        monitor.setAlertTargets(blankToNull(request.alertEmail()), blankToNull(request.alertWebhookUrl()));
         return monitor; // saved automatically when the transaction ends
     }
 
     public void delete(Long id) {
         repository.delete(findById(id));
+    }
+
+    private void validate(MonitorRequest request) {
+        urlGuard.validate(request.url());
+        String webhook = blankToNull(request.alertWebhookUrl());
+        if (webhook != null) {
+            urlGuard.validate(webhook);   // we will call this URL later, so it needs the same protection
+        }
+    }
+
+    private static String blankToNull(String value) {
+        return value == null || value.isBlank() ? null : value.trim();
     }
 }

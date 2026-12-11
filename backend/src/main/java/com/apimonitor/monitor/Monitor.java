@@ -21,7 +21,8 @@ public class Monitor {
     private boolean active = true;
     private Instant createdAt = Instant.now();
     private Instant nextCheckAt = Instant.now();
-
+private String alertEmail ;
+private  String alertWebhookUrl ;
     protected Monitor() {
         // required by JPA
     }
@@ -41,6 +42,16 @@ public class Monitor {
     public void scheduleNext(Instant from) {
         this.nextCheckAt = from.plusSeconds(intervalSeconds);
     }
+    public void setAlertTargets(String alertEmail ,String alertWebhookUri){
+        this.alertEmail = alertEmail ;
+        this.alertWebhookUrl = alertWebhookUri ;
+
+    }
+    public Boolean hasAlertTargets () {
+        return alertEmail!=null || alertWebhookUrl!=null ;
+    }
+    public  String getAlertEmail(){return alertEmail;}
+    public String getAlertWebhookUrl(){return alertWebhookUrl;}
 
     public Long getId() { return id; }
     public String getName() { return name; }

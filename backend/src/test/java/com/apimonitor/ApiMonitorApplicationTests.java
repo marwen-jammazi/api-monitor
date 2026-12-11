@@ -2,6 +2,7 @@ package com.apimonitor;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
@@ -18,6 +19,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.testcontainers.service.connection.ServiceConnection;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
+import org.springframework.http.MediaType;
 import org.springframework.test.web.servlet.MockMvc;
 import org.testcontainers.containers.GenericContainer;
 import org.testcontainers.junit.jupiter.Container;
@@ -95,5 +97,21 @@ class ApiMonitorApplicationTests {
         incidentService.process(ok);
 
         assertThat(incidentRepository.findFirstByMonitorIdAndResolvedAtIsNull(m.getId())).isEmpty();
+    }
+
+    @Test
+    void savesAlertTargetsAndRejectsPrivateWebhook() throws Exception {
+        String body = """
+                {"name":"Alerts","url":"https://8.8.8.8","intervalSeconds":60,"active":true,
+                 "alertEmail":"me@example.com","alertWebhookUrl":"%s"}""";
+
+        mvc.perform(post("/api/monitors").contentType(MediaType.APPLICATION_JSON)
+                        .content(body.formatted("https://8.8.4.4/hook")))
+                .andExpect(status().isCreated())
+                .andExpect(jsonPath("$.alertEmail").value("me@example.com"));
+
+        mvc.perform(post("/api/monitors").contentType(MediaType.APPLICATION_JSON)
+                        .content(body.formatted("http://169.254.169.254/hook")))
+                .andExpect(status().isBadRequest());
     }
 }
