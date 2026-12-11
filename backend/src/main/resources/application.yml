@@ -22,3 +22,10 @@ management:
     web:
       exposure:
         include: health
+  health:
+    mail:
+      enabled: false     # an unreachable mail server shouldn't mark the whole app as DOWN
+
+app:
+  alerts:
+    from: ${ALERT_FROM:alerts@apimonitor.local}
