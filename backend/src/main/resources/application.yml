@@ -29,3 +29,5 @@ management:
 app:
   alerts:
     from: ${ALERT_FROM:alerts@apimonitor.local}
+    security:
+      jwt-secret: ${JWT_SECRET:dev-only-secret-change-me-please-32b!}
