@@ -12,3 +12,8 @@ services:
     ports: ["6379:6379"]
 volumes:
   pgdata:
+  mailpit:
+    image: axllent/mailpit
+    ports:
+      - "1025:1025"   # SMTP, where the app sends mail
+      - "8025:8025"   # web inbox
