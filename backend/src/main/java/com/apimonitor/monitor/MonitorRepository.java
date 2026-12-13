@@ -6,7 +6,7 @@ import java.util.Optional;
 import org.springframework.data.jpa.repository.JpaRepository;
 
 public interface MonitorRepository extends JpaRepository<Monitor, Long> {
-
+    long countByUserId(Long userId);
     // used by the scheduler: every user's monitors
     List<Monitor> findByActiveTrueAndNextCheckAtLessThanEqual(Instant now);
 
@@ -14,4 +14,5 @@ public interface MonitorRepository extends JpaRepository<Monitor, Long> {
     List<Monitor> findByUserIdOrderByIdAsc(Long userId);
 
     Optional<Monitor> findByIdAndUserId(Long id, Long userId);
+
 }

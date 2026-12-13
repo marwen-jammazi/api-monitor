@@ -32,13 +32,14 @@ public class MonitorController {
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
     public MonitorResponse create(@AuthenticationPrincipal Jwt jwt, @Valid @RequestBody MonitorRequest request) {
-        return MonitorResponse.from(service.create(CurrentUser.id(jwt), request));
+        return MonitorResponse.from(service.create(CurrentUser.id(jwt), CurrentUser.isGuest(jwt), request));
     }
 
     @PutMapping("/{id}")
     public MonitorResponse update(@AuthenticationPrincipal Jwt jwt, @PathVariable Long id,
                                   @Valid @RequestBody MonitorRequest request) {
-        return MonitorResponse.from(service.update(CurrentUser.id(jwt), id, request));
+        return MonitorResponse.from(
+                service.update(CurrentUser.id(jwt), CurrentUser.isGuest(jwt), id, request));
     }
 
     @DeleteMapping("/{id}")

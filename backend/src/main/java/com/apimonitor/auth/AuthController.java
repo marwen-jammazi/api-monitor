@@ -1,5 +1,6 @@
 package com.apimonitor.auth;
 
+import jakarta.servlet.http.HttpServletRequest;
 import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -27,5 +28,10 @@ public class AuthController {
     @PostMapping("/login")
     public TokenResponse login(@Valid @RequestBody CredentialsRequest request) {
         return service.login(request);
+    }
+
+    @PostMapping("/guest")
+    public TokenResponse guest(HttpServletRequest request) {
+        return service.guest(request.getRemoteAddr());
     }
 }
