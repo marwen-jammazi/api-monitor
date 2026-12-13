@@ -34,4 +34,5 @@ public class User {
     public String getPasswordHash() { return passwordHash; }
     public boolean isGuest() { return guest; }
     public Instant getCreatedAt() { return createdAt; }
+
 }

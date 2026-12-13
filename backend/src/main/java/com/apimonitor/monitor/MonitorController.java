@@ -1,9 +1,12 @@
 package com.apimonitor.monitor;
 
+import com.apimonitor.auth.CurrentUser;
 import jakarta.validation.Valid;
 import java.util.List;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ProblemDetail;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
+import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.web.bind.annotation.*;
 
 @RestController
@@ -17,30 +20,31 @@ public class MonitorController {
     }
 
     @GetMapping
-    public List<MonitorResponse> list() {
-        return service.findAll().stream().map(MonitorResponse::from).toList();
+    public List<MonitorResponse> list(@AuthenticationPrincipal Jwt jwt) {
+        return service.findAll(CurrentUser.id(jwt)).stream().map(MonitorResponse::from).toList();
     }
 
     @GetMapping("/{id}")
-    public MonitorResponse get(@PathVariable Long id) {
-        return MonitorResponse.from(service.findById(id));
+    public MonitorResponse get(@AuthenticationPrincipal Jwt jwt, @PathVariable Long id) {
+        return MonitorResponse.from(service.findById(id, CurrentUser.id(jwt)));
     }
 
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
-    public MonitorResponse create(@Valid @RequestBody MonitorRequest request) {
-        return MonitorResponse.from(service.create(request));
+    public MonitorResponse create(@AuthenticationPrincipal Jwt jwt, @Valid @RequestBody MonitorRequest request) {
+        return MonitorResponse.from(service.create(CurrentUser.id(jwt), request));
     }
 
     @PutMapping("/{id}")
-    public MonitorResponse update(@PathVariable Long id, @Valid @RequestBody MonitorRequest request) {
-        return MonitorResponse.from(service.update(id, request));
+    public MonitorResponse update(@AuthenticationPrincipal Jwt jwt, @PathVariable Long id,
+                                  @Valid @RequestBody MonitorRequest request) {
+        return MonitorResponse.from(service.update(CurrentUser.id(jwt), id, request));
     }
 
     @DeleteMapping("/{id}")
     @ResponseStatus(HttpStatus.NO_CONTENT)
-    public void delete(@PathVariable Long id) {
-        service.delete(id);
+    public void delete(@AuthenticationPrincipal Jwt jwt, @PathVariable Long id) {
+        service.delete(CurrentUser.id(jwt), id);
     }
 
     @ExceptionHandler(IllegalArgumentException.class)

@@ -15,19 +15,22 @@ public class Monitor {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
+    private Long userId;
     private String name;
     private String url;
     private int intervalSeconds;
     private boolean active = true;
     private Instant createdAt = Instant.now();
     private Instant nextCheckAt = Instant.now();
-private String alertEmail ;
-private  String alertWebhookUrl ;
+    private String alertEmail;
+    private String alertWebhookUrl;
+
     protected Monitor() {
         // required by JPA
     }
 
-    public Monitor(String name, String url, int intervalSeconds) {
+    public Monitor(Long userId, String name, String url, int intervalSeconds) {
+        this.userId = userId;
         this.name = name;
         this.url = url;
         this.intervalSeconds = intervalSeconds;
@@ -39,24 +42,27 @@ private  String alertWebhookUrl ;
         this.intervalSeconds = intervalSeconds;
         this.active = active;
     }
+
     public void scheduleNext(Instant from) {
         this.nextCheckAt = from.plusSeconds(intervalSeconds);
     }
-    public void setAlertTargets(String alertEmail ,String alertWebhookUri){
-        this.alertEmail = alertEmail ;
-        this.alertWebhookUrl = alertWebhookUri ;
 
+    public void setAlertTargets(String alertEmail, String alertWebhookUrl) {
+        this.alertEmail = alertEmail;
+        this.alertWebhookUrl = alertWebhookUrl;
     }
-    public Boolean hasAlertTargets () {
-        return alertEmail!=null || alertWebhookUrl!=null ;
+
+    public boolean hasAlertTargets() {
+        return alertEmail != null || alertWebhookUrl != null;
     }
-    public  String getAlertEmail(){return alertEmail;}
-    public String getAlertWebhookUrl(){return alertWebhookUrl;}
 
     public Long getId() { return id; }
+    public Long getUserId() { return userId; }
     public String getName() { return name; }
     public String getUrl() { return url; }
     public int getIntervalSeconds() { return intervalSeconds; }
     public boolean isActive() { return active; }
     public Instant getCreatedAt() { return createdAt; }
+    public String getAlertEmail() { return alertEmail; }
+    public String getAlertWebhookUrl() { return alertWebhookUrl; }
 }

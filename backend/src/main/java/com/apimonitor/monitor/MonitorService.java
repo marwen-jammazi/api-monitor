@@ -17,41 +17,42 @@ public class MonitorService {
         this.urlGuard = urlGuard;
     }
 
-    public List<Monitor> findAll() {
-        return repository.findAll();
+    public List<Monitor> findAll(Long userId) {
+        return repository.findByUserIdOrderByIdAsc(userId);
     }
 
-    public Monitor findById(Long id) {
-        return repository.findById(id)
+    // someone else's monitor gives 404, same as one that doesn't exist, so IDs can't be probed
+    public Monitor findById(Long id, Long userId) {
+        return repository.findByIdAndUserId(id, userId)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Monitor not found"));
     }
 
     // new monitors always start active
-    public Monitor create(MonitorRequest request) {
+    public Monitor create(Long userId, MonitorRequest request) {
         validate(request);
-        Monitor monitor = new Monitor(request.name(), request.url().trim(), request.intervalSeconds());
+        Monitor monitor = new Monitor(userId, request.name(), request.url().trim(), request.intervalSeconds());
         monitor.setAlertTargets(blankToNull(request.alertEmail()), blankToNull(request.alertWebhookUrl()));
         return repository.save(monitor);
     }
 
     @Transactional
-    public Monitor update(Long id, MonitorRequest request) {
+    public Monitor update(Long userId, Long id, MonitorRequest request) {
         validate(request);
-        Monitor monitor = findById(id);
+        Monitor monitor = findById(id, userId);
         monitor.update(request.name(), request.url().trim(), request.intervalSeconds(), request.active());
         monitor.setAlertTargets(blankToNull(request.alertEmail()), blankToNull(request.alertWebhookUrl()));
         return monitor; // saved automatically when the transaction ends
     }
 
-    public void delete(Long id) {
-        repository.delete(findById(id));
+    public void delete(Long userId, Long id) {
+        repository.delete(findById(id, userId));
     }
 
     private void validate(MonitorRequest request) {
         urlGuard.validate(request.url());
         String webhook = blankToNull(request.alertWebhookUrl());
         if (webhook != null) {
-            urlGuard.validate(webhook);   // we will call this URL later, so it needs the same protection
+            urlGuard.validate(webhook);
         }
     }
 
