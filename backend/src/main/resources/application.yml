@@ -34,3 +34,5 @@ app:
       server:
         port: ${PORT:8080}
         forward-headers-strategy: native
+        cors:
+          allowed-origins: ${CORS_ORIGINS:http://localhost:5173}
