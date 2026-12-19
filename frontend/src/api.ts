@@ -68,3 +68,17 @@ async function errorMessage(response: Response): Promise<string> {
     return `Request failed (${response.status})`
   }
 }
+export function describeError(error: unknown): string {
+  return error instanceof ApiError ? error.message : 'Could not reach the server'
+}
+
+/** Reads the "guest" flag from the token. Only for the UI: the server enforces the real limits. */
+export function isGuestToken(token: string | null): boolean {
+  if (!token) return false
+  try {
+    const payload = token.split('.')[1].replace(/-/g, '+').replace(/_/g, '/')
+    return JSON.parse(atob(payload)).guest === true
+  } catch {
+    return false
+  }
+}

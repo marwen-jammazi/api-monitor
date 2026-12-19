@@ -3,6 +3,19 @@ import { api, AUTH_EXPIRED, getToken, setToken } from './api'
 import { AuthContext, type AuthState } from './authContext'
 import type { TokenResponse } from './types'
 
+function isGuestToken(token: string | null): boolean {
+  if (!token) return false
+  try {
+    const [, payload] = token.split('.')
+    if (!payload) return false
+    const normalized = payload.replace(/-/g, '+').replace(/_/g, '/')
+    const decoded = JSON.parse(atob(normalized)) as { guest?: boolean; role?: string }
+    return decoded.guest === true || decoded.role === 'GUEST'
+  } catch {
+    return false
+  }
+}
+
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [token, setTokenState] = useState<string | null>(getToken)
 
@@ -22,6 +35,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     }
     return {
       isLoggedIn: token !== null,
+      isGuest: isGuestToken(token),
       login: async (email, password) =>
         accept(await api<TokenResponse>('/api/auth/login', { method: 'POST', body: { email, password } })),
       register: async (email, password) =>

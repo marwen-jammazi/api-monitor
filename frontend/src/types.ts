@@ -13,3 +13,11 @@ export interface Monitor {
   alertEmail: string | null
   alertWebhookUrl: string | null
 }   
+export interface MonitorInput {
+  name: string
+  url: string
+  intervalSeconds: number
+  active: boolean
+  alertEmail: string
+  alertWebhookUrl: string
+}
