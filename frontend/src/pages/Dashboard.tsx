@@ -1,21 +1,18 @@
 import { useEffect, useState } from 'react'
+import { Link } from 'react-router-dom'
 import { api, describeError } from '../api'
 import { useAuth } from '../authContext'
 import MonitorForm from '../components/MonitorForm'
+import Topbar from '../components/Topbar'
+import { formatInterval } from '../format'
 import type { Monitor, MonitorInput } from '../types'
 
 type Editing = { kind: 'new' } | { kind: 'edit'; monitor: Monitor } | null
 
 const GUEST_LIMIT = 3
 
-function formatInterval(seconds: number): string {
-  if (seconds < 60) return `${seconds} s`
-  if (seconds < 3600) return `${Math.round(seconds / 60)} min`
-  return `${Math.round(seconds / 3600)} h`
-}
-
 export default function Dashboard() {
-  const { logout, isGuest } = useAuth()
+  const { isGuest } = useAuth()
   const [monitors, setMonitors] = useState<Monitor[] | null>(null)
   const [error, setError] = useState<string | null>(null)
   const [editing, setEditing] = useState<Editing>(null)
@@ -69,13 +66,7 @@ export default function Dashboard() {
 
   return (
     <div className="page">
-      <header className="topbar">
-        <strong>API Monitor</strong>
-        <div className="topbar-right">
-          {isGuest && <span className="badge">Demo account</span>}
-          <button className="button" onClick={logout}>Log out</button>
-        </div>
-      </header>
+      <Topbar />
 
       <main className="content">
         {isGuest && (
@@ -116,7 +107,7 @@ export default function Dashboard() {
           {monitors?.map((m) => (
             <li key={m.id} className="card monitor-row">
               <div className="monitor-main">
-                <strong>{m.name}</strong>
+                <Link to={`/monitors/${m.id}`} className="monitor-link">{m.name}</Link>
                 <span>{m.url}</span>
               </div>
               <span className={`badge ${m.active ? 'on' : ''}`}>{m.active ? 'Active' : 'Paused'}</span>
