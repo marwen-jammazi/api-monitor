@@ -43,7 +43,7 @@ class HttpCheckerTest {
     }
 
     private Monitor monitorFor(String path) {
-        return new Monitor("test", "http://127.0.0.1:" + port + path, 60);
+        return new Monitor(1L, "test", "http://127.0.0.1:" + port + path, 60);
     }
 
     @Test
@@ -62,7 +62,7 @@ class HttpCheckerTest {
 
     @Test
     void reportsFailureWhenNothingIsListening() {
-        Monitor dead = new Monitor("dead", "http://127.0.0.1:1", 60);
+        Monitor dead = new Monitor(1L, "dead", "http://127.0.0.1:1", 60);
         CheckResult result = permissive.check(dead);
         assertThat(result.isSuccess()).isFalse();
         assertThat(result.getStatusCode()).isNull();
