@@ -2,6 +2,7 @@
 import { useNavigate } from 'react-router-dom'
 import { ApiError } from '../api'
 import { useAuth } from '../authContext'
+import { useDelayedFlag } from '../useDelayedFlag'
 
 export default function Login() {
   const auth = useAuth()
@@ -11,6 +12,7 @@ export default function Login() {
   const [password, setPassword] = useState('')
   const [error, setError] = useState<string | null>(null)
   const [busy, setBusy] = useState(false)
+  const slow = useDelayedFlag(busy)
 
   async function run(action: () => Promise<void>) {
     setBusy(true)
@@ -40,6 +42,11 @@ export default function Login() {
           Try the demo
         </button>
         <p className="hint">No signup. A temporary account is created for you.</p>
+        {slow && (
+          <p className="notice" role="status">
+            Waking up the server… free hosting sleeps when idle, so the first request can take up to a minute.
+          </p>
+        )}
 
         <div className="divider">or</div>
 

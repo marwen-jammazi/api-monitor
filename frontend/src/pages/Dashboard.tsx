@@ -5,6 +5,7 @@ import { useAuth } from '../authContext'
 import MonitorForm from '../components/MonitorForm'
 import Topbar from '../components/Topbar'
 import { formatInterval } from '../format'
+import { useDelayedFlag } from '../useDelayedFlag'
 import type { Monitor, MonitorInput } from '../types'
 
 type Editing = { kind: 'new' } | { kind: 'edit'; monitor: Monitor } | null
@@ -18,6 +19,7 @@ export default function Dashboard() {
   const [editing, setEditing] = useState<Editing>(null)
   const [formError, setFormError] = useState<string | null>(null)
   const [busy, setBusy] = useState(false)
+  const waking = useDelayedFlag(monitors === null && !error)
 
   useEffect(() => {
     let cancelled = false
@@ -98,7 +100,13 @@ export default function Dashboard() {
           />
         )}
 
-        {monitors === null && !error && <p className="muted">Loading…</p>}
+        {monitors === null && !error && (
+          <p className="muted" role="status">
+            {waking
+              ? 'Waking up the server… free hosting sleeps when idle, so this can take up to a minute.'
+              : 'Loading…'}
+          </p>
+        )}
         {monitors?.length === 0 && !editing && (
           <p className="muted">No monitors yet. Add one to start checking a URL.</p>
         )}
